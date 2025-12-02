@@ -1,0 +1,12 @@
+Chức năng chính của web GIS "Y Tế Gần Bạn"
+
+- Đăng nhập: Màn hình login (admin / 123456), sau đó mới vào bản đồ.
+- Bản đồ Hà Nội + marker cơ sở y tế: khoảng 30 điểm (bệnh viện, phòng khám, nhà thuốc) với popup chi tiết.
+- Tìm kiếm & lọc: Tìm theo tên, lọc theo loại cơ sở, tự zoom và mở popup điểm phù hợp.
+- Định vị & chỉ đường: Lấy vị trí hiện tại, vẽ tuyến đường đến điểm chọn (Leaflet Routing Machine + OSRM).
+- Tìm cơ sở gần nhất: Tự tính khoảng cách, zoom, mở popup và vẽ đường đi.
+- Xếp hạng ưu tiên: Bảng top 5 theo các tiêu chí: gần nhất, quy mô, uy tín, tần suất hoạt động.
+- Vùng đệm (Buffer 500m / 1km): Vẽ vòng tròn từ vị trí người dùng (hoặc dùng Leaflet Draw), liệt kê điểm nằm trong vùng đệm.
+- Yêu thích (Favorites): Nút "⭐ Lưu điểm này" lưu cơ sở vào LocalStorage, danh sách yêu thích trong sidebar, click để zoom hoặc xóa.
+
+

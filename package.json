@@ -1,0 +1,14 @@
+{
+  "name": "about-web-server",
+  "version": "1.0.0",
+  "description": "Serve existing web app and demo brute-force protection",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
