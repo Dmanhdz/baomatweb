@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Y Tế Gần Bạn - Bản đồ tra cứu y tế Hà Nội</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay">
+      <form id="loginForm" class="login-card">
+        <h2><i class="fas fa-heartbeat"></i> Y Tế Gần Bạn</h2>
+        <p>Đăng nhập để sử dụng bản đồ tra cứu y tế Hà Nội</p>
+        <input
+          type="text"
+          id="usernameInput"
+          placeholder="Tên đăng nhập"
+          required
+        />
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="Mật khẩu"
+          required
+        />
+        <button type="submit" class="btn-primary">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+        <div id="loginError" class="login-error"></div>
+        <small>Tài khoản thử: admin / 123456</small>
+      </form>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <i class="fas fa-heartbeat"></i>
+        <div>
+          <div style="font-size: 2rem; font-weight: 800">Y Tế Gần Bạn</div>
+          <h1>Hệ thống tra cứu & chỉ đường cơ sở y tế Hà Nội</h1>
+        </div>
+      </div>
+      <nav>
+        <a
+          href="about.html"
+          style="
+            color: #e0f2ff;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+          "
+        >
+          <i class="fas fa-info-circle"></i> Giới thiệu
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main App -->
+    <main id="appContainer" style="display: none">
+      <div class="sidebar">
+        <h2 class="card-title">
+          <i class="fas fa-search-location"></i> Tra cứu nhanh
+        </h2>
+
+        <div>
+          <label><i class="fas fa-hospital"></i> Tìm theo tên</label>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="VD: Bạch Mai, Thu Cúc..."
+          />
+        </div>
+
+        <div>
+          <label><i class="fas fa-filter"></i> Lọc theo loại</label>
+          <select id="filterSelect">
+            <option value="all">Tất cả cơ sở</option>
+            <option value="benhvien">Bệnh viện</option>
+            <option value="phongkham">Phòng khám đa khoa</option>
+            <option value="nhathuoc">Nhà thuốc</option>
+          </select>
+        </div>
+
+        <button id="locateBtn" class="btn-success">
+          <i class="fas fa-location-crosshairs"></i> <span>Vị trí của tôi</span>
+        </button>
+
+        <button id="nearestBtn" class="btn-primary">
+          <i class="fas fa-ambulance"></i> Tìm cơ sở gần nhất
+        </button>
+
+        <button
+          id="clearRoute"
+          class="btn-outline btn-danger"
+          style="display: none"
+        >
+          <i class="fas fa-times"></i> Xóa lộ trình
+        </button>
+
+        <div id="status" class="status info">
+          <i class="fas fa-info-circle"></i> Bật định vị để tìm đường nhanh nhất
+        </div>
+
+        <div class="ranking-section">
+          <div class="ranking-header">
+            <span><i class="fas fa-list-ol"></i> Xếp hạng ưu tiên</span>
+            <select id="rankCriteria">
+              <option value="distance">Gần nhất</option>
+              <option value="size">Quy mô lớn</option>
+              <option value="rating">Uy tín cao</option>
+              <option value="activity">Tần suất hoạt động</option>
+            </select>
+          </div>
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cơ sở</th>
+                <th>Tiêu chí</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+
+        <div class="ranking-section">
+          <div class="ranking-header">
+            <span><i class="fas fa-draw-polygon"></i> Vùng đệm (Buffer)</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button id="buffer500" class="btn-outline">
+              <i class="fas fa-circle-notch"></i> 500 m
+            </button>
+            <button id="buffer1000" class="btn-outline">
+              <i class="fas fa-circle-notch"></i> 1 km
+            </button>
+          </div>
+        </div>
+
+        <div class="ranking-section">
+          <div class="ranking-header">
+            <span><i class="fas fa-star"></i> Danh sách yêu thích</span>
+          </div>
+          <ul id="favoriteList" class="favorites-list"></ul>
+        </div>
+      </div>
+
+      <div id="map"></div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
+
+

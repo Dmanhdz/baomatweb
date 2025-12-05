@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giới thiệu - Y Tế Gần Bạn</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #0066cc;
+        --primary-dark: #0052a3;
+        --light: #f8faff;
+        --gray: #64748b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(circle at top, #e0f2ff 0, #f8faff 55%);
+        color: #1f2933;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: linear-gradient(135deg, var(--primary), #0088ff);
+        color: white;
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 4px 20px rgba(0, 102, 204, 0.3);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .brand i {
+        font-size: 1.8rem;
+      }
+      header a {
+        color: white;
+        text-decoration: none;
+        font-weight: 500;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        padding: 6px 14px;
+        font-size: 0.9rem;
+      }
+      header a:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .card {
+        background: white;
+        border-radius: 20px;
+        max-width: 900px;
+        width: 100%;
+        padding: 28px 26px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 20px;
+      }
+      .card h1 {
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+        color: var(--primary);
+      }
+      .card h2 {
+        font-size: 1.2rem;
+        margin: 14px 0 6px;
+        color: #111827;
+      }
+      p {
+        font-size: 0.95rem;
+        color: var(--gray);
+        line-height: 1.6;
+        margin-bottom: 6px;
+      }
+      ul {
+        margin-left: 18px;
+        margin-top: 4px;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        color: #374151;
+      }
+      li + li {
+        margin-top: 3px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #e0f2ff;
+        color: #0b5ed7;
+        font-size: 0.8rem;
+        margin-right: 6px;
+        margin-bottom: 4px;
+      }
+      .side {
+        border-left: 1px dashed #e5e7eb;
+        padding-left: 18px;
+      }
+      .side h3 {
+        font-size: 1.05rem;
+        margin-bottom: 6px;
+      }
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: white;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      .btn-primary:hover {
+        background: var(--primary-dark);
+      }
+      footer {
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--gray);
+        padding: 10px 0 16px;
+      }
+      @media (max-width: 800px) {
+        .card {
+          grid-template-columns: 1fr;
+          padding: 20px 18px;
+        }
+        .side {
+          border-left: none;
+          border-top: 1px dashed #e5e7eb;
+          padding-left: 0;
+          padding-top: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <i class="fas fa-heartbeat"></i>
+        <span>Y Tế Gần Bạn</span>
+      </div>
+      <a href="index.html"><i class="fas fa-arrow-left"></i> Về trang bản đồ</a>
+    </header>
+    <main>
+      <section class="card">
+        <div>
+          <h1>Giới thiệu hệ thống bản đồ “Y Tế Gần Bạn”</h1>
+          <p>
+            Web GIS giúp người dân Hà Nội <strong>tra cứu nhanh</strong> các cơ
+            sở y tế xung quanh, <strong>tìm đường đi tối ưu</strong> và
+            <strong>lưu lại địa điểm quan trọng</strong> để sử dụng sau này.
+          </p>
+
+          <h2>Mục tiêu chính</h2>
+          <ul>
+            <li>
+              Hỗ trợ tìm bệnh viện, phòng khám, nhà thuốc gần vị trí người dùng.
+            </li>
+            <li>Cung cấp chỉ đường trực quan trên nền bản đồ OpenStreetMap.</li>
+            <li>
+              Ứng dụng các chức năng GIS điển hình: lọc, tìm kiếm, vùng đệm, xếp
+              hạng.
+            </li>
+          </ul>
+
+          <h2>Công nghệ sử dụng</h2>
+
+          <div>
+            <span class="tag"><i class="fas fa-code"></i> HTML5 + CSS3</span>
+            <span class="tag"
+              ><i class="fas fa-code"></i> JavaScript thuần</span
+            >
+            <span class="tag"><i class="fas fa-map"></i> Leaflet.js</span>
+            <span class="tag"
+              ><i class="fas fa-route"></i> Leaflet Routing Machine</span
+            >
+            <span class="tag"
+              ><i class="fas fa-globe-europe"></i> OpenStreetMap</span
+            >
+          </div>
+
+          <a href="index.html" class="btn-primary">
+            <i class="fas fa-map-marked-alt"></i> Mở bản đồ tra cứu
+          </a>
+        </div>
+        <aside class="side">
+          <h3><i class="fas fa-layer-group"></i> Tính năng nổi bật</h3>
+          <ul>
+            <li>Định vị GPS và tìm cơ sở y tế gần nhất.</li>
+            <li>Chỉ đường tự động bằng OSRM server công cộng.</li>
+            <li>Lọc theo loại: bệnh viện, phòng khám, nhà thuốc.</li>
+            <li>Vùng đệm 500m / 1km và tìm điểm trong vùng ảnh hưởng.</li>
+            <li>Xếp hạng theo khoảng cách, quy mô, uy tín, tần suất.</li>
+            <li>Lưu danh sách địa điểm yêu thích bằng LocalStorage.</li>
+          </ul>
+
+          <h3><i class="fas fa-info-circle"></i> Thông tin thêm</h3>
+          <div class="stat">
+            <span>Số lượng điểm mẫu:</span>
+            <strong>30+</strong>
+          </div>
+          <div class="stat">
+            <span>Khu vực:</span>
+            <strong>Hà Nội</strong>
+          </div>
+          <p style="margin-top: 8px">
+            Trang About này nhằm mô tả tổng quan đề tài<i class=""></i>
+          </p>
+        </aside>
+      </section>
+    </main>
+    <footer>
+      © 2025 - Hệ thống bản đồ tra cứu các điểm y tế và tìm đường đến cơ sở gần
+      nhất.
+    </footer>
+  </body>
+</html>
+
+

@@ -2,6 +2,8 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
+const winston = require('winston');
 
 const app = express();
 
@@ -9,8 +11,31 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static files from the current directory (your existing index.html, app.js, styles.css)
-app.use(express.static(path.join(__dirname)));
+// Serve static files from the public directory (index.html, about.html, styles.css, app.js)
+// Using a relative path keeps it simple for the Dockerized setup.
+app.use(express.static('public'));
+
+// ========== LOGGING (WINSTON) FOR FAIL2BAN ==========
+const logsDir = path.join(__dirname, 'logs');
+if (!fs.existsSync(logsDir)) {
+  fs.mkdirSync(logsDir, { recursive: true });
+}
+
+// Logger that writes a clean, Fail2ban-friendly line for failed logins.
+// Example line:
+// [2023-10-27 10:00:00] - Failed login: admin from IP: 192.168.1.5
+const failedLoginLogger = winston.createLogger({
+  level: 'info',
+  format: winston.format.combine(
+    winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
+    winston.format.printf(({ timestamp, message }) => `[${timestamp}] - ${message}`)
+  ),
+  transports: [
+    new winston.transports.File({
+      filename: path.join(logsDir, 'failed.log'),
+    }),
+  ],
+});
 
 // ========== CONFIG ==========
 // Sliding window brute-force protection: attempts reset after falling outside ATTEMPT_WINDOW_MS
@@ -64,7 +89,7 @@ function getClientIp(req) {
 
 function appendLog(line) {
   try {
-    const file = path.join(process.cwd(), 'failed.log');
+    const file = path.join(logsDir, 'failed.log');
     fs.appendFileSync(file, line, { encoding: 'utf8' });
   } catch (err) {
     console.error('Failed to write failed.log:', err && err.message);
@@ -174,11 +199,24 @@ function bruteForceMiddleware(req, res, next) {
   next();
 }
 
+// Application-layer rate limiter for the "secure" login endpoint.
+// Blocks after 5 requests per IP within 1 minute.
+const secureLoginLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: 'Quá nhiều yêu cầu đăng nhập từ IP này, hãy thử lại sau 1 phút.',
+    reason: 'rate_limited',
+  },
+});
+
 // Demo credentials: your existing front-end shows a login overlay — keep same demo user
 const DEMO_USER = { username: 'admin', password: '123456' };
 
-// Login route: supports JSON body or urlencoded form
-app.post('/login', bruteForceMiddleware, (req, res) => {
+// Shared login handler used by both /login and /login-secure routes
+function handleLogin(req, res) {
   const username = (req.body && req.body.username) || '';
   const password = (req.body && req.body.password) || '';
   const { ip, now } = req.brute;
@@ -219,6 +257,9 @@ app.post('/login', bruteForceMiddleware, (req, res) => {
 
     // Log failed attempt (structured format for analysis)
     appendLog(`[${new Date().toISOString()}] FAILED ip=${ip} user=${username} ipAttempts=${ipAttemptCount} userAttempts=${userAttemptCount}\n`);
+    // Also log in Fail2ban-friendly format via Winston
+    // Example: [2023-10-27 10:00:00] - Failed login: admin from IP: 192.168.1.5
+    failedLoginLogger.info(`Failed login: ${username} from IP: ${ip}`);
 
     // Check if IP should be blocked after this attempt
     if (ipAttemptCount >= MAX_ATTEMPTS_PER_IP) {
@@ -265,7 +306,13 @@ app.post('/login', bruteForceMiddleware, (req, res) => {
   appendLog(`[${new Date().toISOString()}] SUCCESS ip=${ip} user=${username}\n`);
 
   return res.json({ message: 'Đăng nhập thành công!', authenticated: true });
-});
+}
+
+// Login route (original) using in-memory brute-force protection
+app.post('/login', bruteForceMiddleware, handleLogin);
+
+// Secure login route with additional application-layer rate limiting
+app.post('/login-secure', secureLoginLimiter, bruteForceMiddleware, handleLogin);
 
 // Status endpoint for demo (shows in-memory store)
 app.get('/_status', (req, res) => {
